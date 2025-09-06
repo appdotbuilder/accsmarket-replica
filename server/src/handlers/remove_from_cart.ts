@@ -1,6 +1,24 @@
+import { db } from '../db';
+import { cartItemsTable } from '../db/schema';
+import { eq, and } from 'drizzle-orm';
+
 export async function removeFromCart(buyerId: number, listingId: number): Promise<boolean> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to remove a specific listing from the buyer's cart.
-    // Returns true if successfully removed, false if not found
-    return Promise.resolve(true);
+  try {
+    // Remove the specific cart item for this buyer and listing
+    const result = await db.delete(cartItemsTable)
+      .where(
+        and(
+          eq(cartItemsTable.buyer_id, buyerId),
+          eq(cartItemsTable.listing_id, listingId)
+        )
+      )
+      .execute();
+
+    // Check if any rows were deleted
+    // The result should have a count property indicating affected rows
+    return (result as any).rowCount > 0;
+  } catch (error) {
+    console.error('Remove from cart failed:', error);
+    throw error;
+  }
 }

@@ -1,7 +1,26 @@
+import { db } from '../db';
+import { listingsTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
+
 export async function moderateListing(listingId: number, action: 'delist' | 'approve'): Promise<boolean> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to allow admins to moderate listings by delisting
-    // inappropriate content or approving reported listings.
-    // Should only be accessible by admin users
-    return Promise.resolve(true);
+  try {
+    // Determine the new status based on the action
+    const newStatus = action === 'delist' ? 'delisted' : 'available';
+    
+    // Update the listing status
+    const result = await db.update(listingsTable)
+      .set({ 
+        status: newStatus,
+        updated_at: new Date()
+      })
+      .where(eq(listingsTable.id, listingId))
+      .returning()
+      .execute();
+
+    // Return true if the update was successful (at least one row affected)
+    return result.length > 0;
+  } catch (error) {
+    console.error('Listing moderation failed:', error);
+    throw error;
+  }
 }
